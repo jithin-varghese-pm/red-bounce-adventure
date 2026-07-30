@@ -1,0 +1,18 @@
+{
+  "name": "red-bounce-adventure",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A fan-made original browser game inspired by classic bouncing-ball platformers.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "deploy": "npm run build && gh-pages -d dist"
+  },
+  "devDependencies": {
+    "gh-pages": "^6.1.1",
+    "typescript": "^5.5.4",
+    "vite": "^5.4.2"
+  }
+}

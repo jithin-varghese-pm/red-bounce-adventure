@@ -1,0 +1,121 @@
+/* ------------------------------------------------------------------ *
+ * Global styles. The game itself is drawn on <canvas>; this file only
+ * handles the page shell, the responsive full-viewport canvas, and a
+ * soft Nokia-era gradient backdrop behind letterboxing.
+ * ------------------------------------------------------------------ */
+
+:root {
+  --bg-top: #241546;
+  --bg-bottom: #0e0820;
+  color-scheme: dark;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(
+    120% 120% at 50% 0%,
+    var(--bg-top) 0%,
+    var(--bg-bottom) 70%
+  );
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+#game {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* The canvas backing store is sized in code for crisp DPR rendering. */
+  image-rendering: auto;
+}
+
+/* ------------------------------------------------------------------ *
+ * Landing name-entry card. This is the only HTML overlay in the game
+ * (a real <input> is used so mobile keyboards work); everything else
+ * is drawn on the canvas. It is positioned in the lower half so the
+ * canvas-drawn title shows above it.
+ * ------------------------------------------------------------------ */
+.landing-form {
+  position: fixed;
+  left: 50%;
+  bottom: 12%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: min(86vw, 340px);
+  padding: 22px;
+  border-radius: 22px;
+  background: rgba(20, 12, 40, 0.55);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+  transition: opacity 0.25s ease;
+}
+
+.landing-form.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.landing-form input {
+  width: 100%;
+  padding: 14px 16px;
+  border: none;
+  border-radius: 14px;
+  font-size: 18px;
+  text-align: center;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  outline: 2px solid transparent;
+  transition: outline-color 0.2s ease;
+}
+
+.landing-form input::placeholder {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.landing-form input:focus {
+  outline-color: #ff4d6d;
+}
+
+.landing-form button {
+  width: 100%;
+  padding: 14px 16px;
+  border: none;
+  border-radius: 14px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  background: linear-gradient(180deg, #ff6b81, #ff3d5f);
+  box-shadow: 0 6px 16px rgba(255, 61, 95, 0.4);
+  transition: transform 0.08s ease, filter 0.15s ease;
+}
+
+.landing-form button:hover {
+  filter: brightness(1.08);
+}
+
+.landing-form button:active {
+  transform: translateY(2px);
+}
