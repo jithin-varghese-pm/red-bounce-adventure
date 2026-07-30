@@ -54,7 +54,7 @@ export class GameOverScene extends Scene {
     centerText(ctx, 'Game Over', w / 2, h / 2 - 90, '800 46px "Segoe UI", sans-serif', '#ff6b81');
     centerText(
       ctx,
-      `Nice try, ${this.s.ctx.playerName}`,
+      'Nice try - give it another go!',
       w / 2,
       h / 2 - 44,
       '400 20px "Segoe UI", sans-serif',

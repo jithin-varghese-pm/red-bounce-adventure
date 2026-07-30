@@ -20,19 +20,10 @@ export class HUD {
 
   draw(
     ctx: CanvasRenderingContext2D,
-    name: string,
     collected: number,
     total: number,
   ): void {
-    // --- Player name (top-left) ---
-    const label = name || 'Player';
-    ctx.font = '600 20px "Segoe UI", system-ui, sans-serif';
-    const nameW = ctx.measureText(label).width;
-    fillRoundRect(ctx, 12, 12, nameW + 28, 40, 12, COLORS.hudPanel);
-    ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = COLORS.hudText;
-    ctx.fillText(label, 26, 33);
 
     // --- Ring counter (top-right, left of the pause button) ---
     const ringText = `${collected}/${total}`;

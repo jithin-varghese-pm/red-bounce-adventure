@@ -13,7 +13,7 @@ canvas and every sound is synthesised at runtime, so the whole project is 100%
 original and free of copyrighted content.
 
 > **Play now:** https://jithin-varghese-pm.github.io/red-bounce-adventure/ —
-> type your name and press **Play**.
+> just press **Play**, no sign-up or name needed.
 
 ---
 

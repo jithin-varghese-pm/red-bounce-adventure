@@ -1,41 +1,35 @@
-import { Scene, type Services } from './Scene.ts';
+import { Scene } from './Scene.ts';
 import { COLORS } from '../game/constants.ts';
 import { centerText } from '../ui/draw.ts';
-import type { LandingForm } from '../components/LandingForm.ts';
-import { savePlayerName } from '../utils/Storage.ts';
+import { Button } from '../ui/Button.ts';
 
 /**
  * LandingScene - the title screen. Canvas draws the animated background, the
- * "Red Bounce Adventure" title and a decorative bouncing ball; the HTML
- * LandingForm handles name entry and the Play button.
+ * "Red Bounce Adventure" title and a decorative bouncing ball, plus a single
+ * Play button. There is no name entry: anyone can start straight away.
  */
 export class LandingScene extends Scene {
   private t = 0;
   private ballY = 0;
   private ballVy = 0;
-
-  constructor(
-    s: Services,
-    private form: LandingForm,
-  ) {
-    super(s);
-  }
+  private play!: Button;
 
   override enter(): void {
-    this.form.setOnPlay((name) => {
-      savePlayerName(name);
-      this.s.ctx.playerName = name;
-      this.s.audio.unlock();
-      this.s.audio.play('switch');
-      this.s.changeScene('getready');
-    });
-    this.form.show();
     this.ballY = 0;
     this.ballVy = 0;
+    this.layout();
   }
 
-  override exit(): void {
-    this.form.hide();
+  override resize(): void {
+    this.layout();
+  }
+
+  private layout(): void {
+    const w = this.s.renderer.viewWidth;
+    const h = this.s.renderer.viewHeight;
+    const bw = 220;
+    const bh = 60;
+    this.play = new Button((w - bw) / 2, h * 0.7, bw, bh, 'Play', COLORS.ballCore);
   }
 
   update(dt: number): void {
@@ -45,9 +39,8 @@ export class LandingScene extends Scene {
     // Decorative bouncing ball above the title.
     this.ballVy += 900 * dt;
     this.ballY += this.ballVy * dt;
-    const floor = 0;
-    if (this.ballY > floor) {
-      this.ballY = floor;
+    if (this.ballY > 0) {
+      this.ballY = 0;
       this.ballVy = -Math.max(360, Math.abs(this.ballVy) * 0.86);
     }
   }
@@ -63,7 +56,7 @@ export class LandingScene extends Scene {
 
     const cx = w / 2;
 
-    // Decorative ball bouncing on an invisible line above the title.
+    // Decorative ball bouncing above the title.
     const bx = cx;
     const by = 150 + this.ballY;
     ctx.save();
@@ -75,7 +68,6 @@ export class LandingScene extends Scene {
     ctx.beginPath();
     ctx.arc(bx, by, 26, 0, Math.PI * 2);
     ctx.fill();
-    // shadow
     ctx.globalAlpha = 0.25;
     ctx.fillStyle = '#000';
     ctx.beginPath();
@@ -94,5 +86,15 @@ export class LandingScene extends Scene {
       'rgba(255,255,255,0.7)',
       false,
     );
+
+    this.play.draw(ctx);
+  }
+
+  override pointerDown(_id: number, x: number, y: number): void {
+    if (this.play.contains(x, y)) {
+      this.s.audio.unlock();
+      this.s.audio.play('switch');
+      this.s.changeScene('getready');
+    }
   }
 }

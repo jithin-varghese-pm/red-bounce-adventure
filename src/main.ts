@@ -6,11 +6,10 @@ import { Game } from './game/Game.ts';
  * loop. All further behaviour is scene-driven from here.
  */
 const canvas = document.getElementById('game') as HTMLCanvasElement | null;
-const app = document.getElementById('app') as HTMLElement | null;
 
-if (!canvas || !app) {
-  throw new Error('Missing #game canvas or #app root in index.html');
+if (!canvas) {
+  throw new Error('Missing #game canvas in index.html');
 }
 
-const game = new Game(canvas, app);
+const game = new Game(canvas);
 game.start();

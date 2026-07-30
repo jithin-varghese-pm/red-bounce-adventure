@@ -90,21 +90,21 @@ export class VictoryScene extends Scene {
     const pw = Math.min(460, w - 40);
     fillRoundRect(ctx, (w - pw) / 2, h / 2 - 170, pw, 340, 22, 'rgba(20,12,40,0.7)');
 
-    centerText(ctx, 'Congratulations!', w / 2, h / 2 - 118, '800 40px "Segoe UI", sans-serif', COLORS.goal);
+    centerText(ctx, 'Congratulations!', w / 2, h / 2 - 108, '800 42px "Segoe UI", sans-serif', COLORS.goal);
     centerText(
       ctx,
-      this.s.ctx.playerName,
+      'You reached the portal!',
       w / 2,
-      h / 2 - 76,
-      '700 26px "Segoe UI", sans-serif',
-      '#fff',
+      h / 2 - 64,
+      '500 22px "Segoe UI", sans-serif',
+      'rgba(255,255,255,0.85)',
       false,
     );
     centerText(
       ctx,
       `Time taken:  ${formatTime(this.s.ctx.finalTimeMs)}`,
       w / 2,
-      h / 2 - 30,
+      h / 2 - 24,
       '500 22px "Segoe UI", sans-serif',
       'rgba(255,255,255,0.9)',
       false,

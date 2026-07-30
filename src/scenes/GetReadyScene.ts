@@ -21,7 +21,7 @@ export class GetReadyScene extends Scene {
   }
 
   render(): void {
-    const { renderer, background, ctx: gctx } = this.s;
+    const { renderer, background } = this.s;
     const ctx = renderer.ctx;
     const w = renderer.viewWidth;
     const h = renderer.viewHeight;
@@ -36,14 +36,15 @@ export class GetReadyScene extends Scene {
     ctx.save();
     ctx.translate(w / 2, h / 2);
     ctx.scale(scale, scale);
-    centerText(ctx, 'Good luck,', 0, -26, '700 40px "Segoe UI", system-ui, sans-serif', '#fff');
+    centerText(ctx, 'Good luck!', 0, -22, '800 56px "Segoe UI", system-ui, sans-serif', COLORS.ballCore);
     centerText(
       ctx,
-      `${gctx.playerName}!`,
+      'Get ready...',
       0,
-      28,
-      '800 52px "Segoe UI", system-ui, sans-serif',
-      COLORS.ballCore,
+      34,
+      '400 24px "Segoe UI", system-ui, sans-serif',
+      'rgba(255,255,255,0.85)',
+      false,
     );
     ctx.restore();
   }

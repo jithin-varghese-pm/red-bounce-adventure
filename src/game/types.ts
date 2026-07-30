@@ -73,8 +73,7 @@ export type SceneId =
   | 'gameover'
   | 'victory';
 
-/** Data carried between scenes (e.g. player name, final time). */
+/** Data carried between scenes (e.g. the final run time). */
 export interface GameContext {
-  playerName: string;
   finalTimeMs: number;
 }

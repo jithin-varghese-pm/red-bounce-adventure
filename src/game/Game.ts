@@ -8,8 +8,6 @@ import { GetReadyScene } from '../scenes/GetReadyScene.ts';
 import { PlayScene } from '../scenes/PlayScene.ts';
 import { GameOverScene } from '../scenes/GameOverScene.ts';
 import { VictoryScene } from '../scenes/VictoryScene.ts';
-import { LandingForm } from '../components/LandingForm.ts';
-import { loadPlayerName } from '../utils/Storage.ts';
 import type { Services } from '../scenes/Scene.ts';
 import type { GameContext, SceneId } from './types.ts';
 
@@ -32,13 +30,13 @@ export class Game {
   private audio = new AudioSynth();
   private background = new Background();
   private scenes = new SceneManager();
-  private context: GameContext = { playerName: loadPlayerName(), finalTimeMs: 0 };
+  private context: GameContext = { finalTimeMs: 0 };
 
   private accumulator = 0;
   private lastTime = 0;
   private running = false;
 
-  constructor(canvas: HTMLCanvasElement, appRoot: HTMLElement) {
+  constructor(canvas: HTMLCanvasElement) {
     this.renderer = new Renderer(canvas);
     this.input.attach();
 
@@ -51,9 +49,7 @@ export class Game {
       changeScene: (id: SceneId) => this.scenes.change(id),
     };
 
-    const form = new LandingForm(appRoot, this.context.playerName);
-
-    this.scenes.register('landing', new LandingScene(services, form));
+    this.scenes.register('landing', new LandingScene(services));
     this.scenes.register('getready', new GetReadyScene(services));
     this.scenes.register('play', new PlayScene(services));
     this.scenes.register('gameover', new GameOverScene(services));

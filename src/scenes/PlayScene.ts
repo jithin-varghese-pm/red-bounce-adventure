@@ -152,12 +152,7 @@ export class PlayScene extends Scene {
     // HUD + controls (screen space).
     renderer.uiTransform();
     this.drawLives(ctx);
-    this.hud.draw(
-      ctx,
-      this.s.ctx.playerName,
-      this.level.collected,
-      this.level.totalRings,
-    );
+    this.hud.draw(ctx, this.level.collected, this.level.totalRings);
     this.touch.draw(ctx);
 
     if (this.deathFlash > 0) {
@@ -169,12 +164,12 @@ export class PlayScene extends Scene {
   }
 
   private drawLives(ctx: CanvasRenderingContext2D): void {
-    // Small heart pips beneath the name panel.
+    // Small heart pips in the top-left corner.
     for (let i = 0; i < START_LIVES; i++) {
-      const x = 24 + i * 22;
-      const y = 66;
+      const x = 28 + i * 26;
+      const y = 32;
       ctx.fillStyle = i < this.lives ? COLORS.ballCore : 'rgba(255,255,255,0.22)';
-      heart(ctx, x, y, 7);
+      heart(ctx, x, y, 9);
     }
   }
 
