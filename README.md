@@ -1,5 +1,7 @@
 # Red Bounce Adventure
 
+### ▶ [Play it live](https://jithin-varghese-pm.github.io/red-bounce-adventure/)
+
 A cozy, original **bouncing-ball platformer** for the browser, built as a
 nostalgic tribute to early mobile-era games. Roll, jump and bounce your red
 ball through one hand-crafted level: collect rings for score, flip a switch,
@@ -10,8 +12,8 @@ library, and **no external art or audio assets**. Every shape is drawn on the
 canvas and every sound is synthesised at runtime, so the whole project is 100%
 original and free of copyrighted content.
 
-> Play it: after building/deploying, open the page, type your name, and press
-> **Play**.
+> **Play now:** https://jithin-varghese-pm.github.io/red-bounce-adventure/ —
+> type your name and press **Play**.
 
 ---
 
