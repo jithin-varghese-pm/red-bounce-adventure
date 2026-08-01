@@ -25,10 +25,11 @@ export class LandingScene extends Scene {
   }
 
   private layout(): void {
-    const w = this.s.renderer.viewWidth;
-    const h = this.s.renderer.viewHeight;
+    const r = this.s.renderer;
+    const w = r.viewWidth;
+    const h = r.viewHeight;
     const bw = 220;
-    const bh = 60;
+    const bh = Math.max(60, Math.round(r.touchMin()));
     this.play = new Button((w - bw) / 2, h * 0.7, bw, bh, 'Play', COLORS.ballCore);
   }
 

@@ -25,12 +25,14 @@ export class GameOverScene extends Scene {
   }
 
   private layout(): void {
-    const w = this.s.renderer.viewWidth;
-    const h = this.s.renderer.viewHeight;
+    const r = this.s.renderer;
+    const w = r.viewWidth;
+    const h = r.viewHeight;
     const bw = 240;
     const bx = (w - bw) / 2;
-    this.btnRestart = new Button(bx, h / 2 + 20, bw, 52, 'Restart', '#ff6b81');
-    this.btnMenu = new Button(bx, h / 2 + 84, bw, 52, 'Main Menu', '#8a8fff');
+    const bh = Math.max(52, Math.round(r.touchMin()));
+    this.btnRestart = new Button(bx, h / 2 + 20, bw, bh, 'Restart', '#ff6b81');
+    this.btnMenu = new Button(bx, h / 2 + 32 + bh, bw, bh, 'Main Menu', '#8a8fff');
   }
 
   update(dt: number): void {

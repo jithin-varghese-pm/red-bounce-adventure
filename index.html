@@ -22,6 +22,14 @@
     <div id="app">
       <canvas id="game"></canvas>
     </div>
+    <!-- Shown only on touch devices held in portrait; the game is landscape. -->
+    <div id="rotate-overlay" role="alertdialog" aria-live="assertive">
+      <div class="rotate-card">
+        <div class="rotate-phone" aria-hidden="true"></div>
+        <h1>Rotate your device</h1>
+        <p>Red Bounce Adventure plays in landscape.</p>
+      </div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

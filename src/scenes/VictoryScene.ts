@@ -34,12 +34,14 @@ export class VictoryScene extends Scene {
   }
 
   private layout(): void {
-    const w = this.s.renderer.viewWidth;
-    const h = this.s.renderer.viewHeight;
+    const r = this.s.renderer;
+    const w = r.viewWidth;
+    const h = r.viewHeight;
     const bw = 240;
     const bx = (w - bw) / 2;
-    this.btnAgain = new Button(bx, h / 2 + 44, bw, 52, 'Play Again', '#5cd18a');
-    this.btnMenu = new Button(bx, h / 2 + 108, bw, 52, 'Main Menu', '#8a8fff');
+    const bh = Math.max(52, Math.round(r.touchMin()));
+    this.btnAgain = new Button(bx, h / 2 + 44, bw, bh, 'Play Again', '#5cd18a');
+    this.btnMenu = new Button(bx, h / 2 + 56 + bh, bw, bh, 'Main Menu', '#8a8fff');
   }
 
   private spawnConfetti(): void {

@@ -1,5 +1,6 @@
 import { fillRoundRect, centerText } from './draw.ts';
 import type { Input } from '../utils/Input.ts';
+import type { Insets } from '../game/Renderer.ts';
 
 interface Zone {
   x: number;
@@ -10,9 +11,13 @@ interface Zone {
 }
 
 /**
- * TouchControls - on-screen left / right / jump pads for touch devices. Drawn
- * in VIEW space along the bottom. Tracks which pointer id is holding which pad
- * so multi-touch (hold-move + jump) works, and drives the shared Input.
+ * TouchControls - on-screen left / right / jump pads for touch devices.
+ *
+ * Laid out and drawn in raw CSS-pixel SCREEN space (not the letterboxed VIEW
+ * box) so the pads hug the real device edges wherever thumbs actually rest,
+ * and honour the safe-area insets so nothing hides under a notch / home bar.
+ * Tracks which pointer id holds which pad so multi-touch (hold-move + jump)
+ * works, and drives the shared Input.
  *
  * Only shown when a coarse (touch) pointer is detected.
  */
@@ -25,14 +30,18 @@ export class TouchControls {
     this.enabled = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
   }
 
-  layout(viewWidth: number, viewHeight: number): void {
-    const size = 74;
-    const pad = 18;
-    const by = viewHeight - size - pad;
+  /** Lay the pads out in CSS-pixel screen space, inset for the safe area. */
+  layout(cssWidth: number, cssHeight: number, insets: Insets): void {
+    const size = 78;
+    const pad = 22;
+    const gap = 16;
+    const bottom = cssHeight - size - Math.max(pad, insets.bottom + 14);
+    const leftX = Math.max(pad, insets.left + pad);
+    const rightX = cssWidth - size - Math.max(pad, insets.right + pad);
     this.zones = [
-      { kind: 'left', x: pad, y: by, w: size, h: size },
-      { kind: 'right', x: pad * 2 + size, y: by, w: size, h: size },
-      { kind: 'jump', x: viewWidth - size - pad, y: by, w: size, h: size },
+      { kind: 'left', x: leftX, y: bottom, w: size, h: size },
+      { kind: 'right', x: leftX + size + gap, y: bottom, w: size, h: size },
+      { kind: 'jump', x: rightX, y: bottom, w: size, h: size },
     ];
   }
 
@@ -49,7 +58,11 @@ export class TouchControls {
     if (!z) return false;
     this.held.set(id, z.kind);
     this.apply(input);
-    if (z.kind === 'jump') input.pressTouchJump();
+    if (z.kind === 'jump') {
+      input.pressTouchJump();
+      // A short buzz makes jumps feel tactile; ignored where unsupported.
+      navigator.vibrate?.(8);
+    }
     return true;
   }
 

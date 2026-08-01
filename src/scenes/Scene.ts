@@ -17,8 +17,9 @@ export interface Services {
 
 /**
  * Scene - base class. Subclasses implement update()/render() and may override
- * lifecycle + pointer hooks. Pointer coordinates are already converted to
- * VIEW space by the Game before dispatch.
+ * lifecycle + pointer hooks. Pointer hooks receive both VIEW-space coordinates
+ * (x, y - for menu/HUD hit-testing) and raw CSS-pixel SCREEN coordinates
+ * (cssX, cssY - for the edge-anchored on-screen touch controls).
  */
 export abstract class Scene {
   constructor(protected s: Services) {}
@@ -29,8 +30,8 @@ export abstract class Scene {
   abstract update(dt: number): void;
   abstract render(): void;
 
-  pointerDown(_id: number, _x: number, _y: number): void {}
-  pointerMove(_id: number, _x: number, _y: number): void {}
+  pointerDown(_id: number, _x: number, _y: number, _cssX = 0, _cssY = 0): void {}
+  pointerMove(_id: number, _x: number, _y: number, _cssX = 0, _cssY = 0): void {}
   pointerUp(_id: number, _x: number, _y: number): void {}
 
   resize(): void {}

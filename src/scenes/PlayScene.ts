@@ -33,6 +33,7 @@ export class PlayScene extends Scene {
   private btnResume!: Button;
   private btnRestart!: Button;
   private btnMenu!: Button;
+  private livesX = 28; // top-left lives origin, pushed in for the safe area
 
   constructor(s: Services) {
     super(s);
@@ -66,15 +67,29 @@ export class PlayScene extends Scene {
   }
 
   private layoutUI(): void {
-    const w = this.s.renderer.viewWidth;
-    const h = this.s.renderer.viewHeight;
-    this.hud.layout(w);
-    this.touch.layout(w, h);
+    const r = this.s.renderer;
+    const w = r.viewWidth;
+    const h = r.viewHeight;
+    const insetX = r.insets.left / r.scale;
+    const insetY = r.insets.top / r.scale;
+
+    // Top HUD: keep the pause button tappable and clear of a notch/status bar.
+    this.hud.layout(w, r.touchMin(), r.insets.right / r.scale, insetY);
+    this.livesX = 28 + insetX;
+
+    // Touch pads live in real CSS-pixel screen space, hugging the device edges.
+    this.touch.layout(r.cssWidth, r.cssHeight, r.insets);
+
+    // Pause menu: floor button height so taps land on phones, and stack from
+    // the vertical centre so any height keeps even spacing.
     const bw = 240;
     const bx = (w - bw) / 2;
-    this.btnResume = new Button(bx, h / 2 - 70, bw, 52, 'Resume', '#5cd18a');
-    this.btnRestart = new Button(bx, h / 2 - 6, bw, 52, 'Restart', '#ffcf5c', '#3a2a00');
-    this.btnMenu = new Button(bx, h / 2 + 58, bw, 52, 'Main Menu', '#8a8fff');
+    const bh = Math.max(52, Math.round(r.touchMin()));
+    const gap = 12;
+    const top = h / 2 - (bh * 3 + gap * 2) / 2 + 20;
+    this.btnResume = new Button(bx, top, bw, bh, 'Resume', '#5cd18a');
+    this.btnRestart = new Button(bx, top + bh + gap, bw, bh, 'Restart', '#ffcf5c', '#3a2a00');
+    this.btnMenu = new Button(bx, top + (bh + gap) * 2, bw, bh, 'Main Menu', '#8a8fff');
   }
 
   // --- Simulation --------------------------------------------------------
@@ -149,24 +164,32 @@ export class PlayScene extends Scene {
     renderer.worldTransform(this.camera);
     this.level.draw(ctx);
 
-    // HUD + controls (screen space).
+    // HUD (letterboxed VIEW space).
     renderer.uiTransform();
     this.drawLives(ctx);
     this.hud.draw(ctx, this.level.collected, this.level.totalRings);
-    this.touch.draw(ctx);
 
     if (this.deathFlash > 0) {
       ctx.fillStyle = `rgba(255, 60, 60, ${this.deathFlash * 0.5})`;
       ctx.fillRect(0, 0, renderer.viewWidth, renderer.viewHeight);
     }
 
-    if (this.paused) this.drawPauseMenu(ctx);
+    // Touch pads in raw CSS-pixel screen space, hidden while paused.
+    if (!this.paused) {
+      renderer.screenTransform();
+      this.touch.draw(ctx);
+    }
+
+    if (this.paused) {
+      renderer.uiTransform();
+      this.drawPauseMenu(ctx);
+    }
   }
 
   private drawLives(ctx: CanvasRenderingContext2D): void {
     // Small heart pips in the top-left corner.
     for (let i = 0; i < START_LIVES; i++) {
-      const x = 28 + i * 26;
+      const x = this.livesX + i * 26;
       const y = 32;
       ctx.fillStyle = i < this.lives ? COLORS.ballCore : 'rgba(255,255,255,0.22)';
       heart(ctx, x, y, 9);
@@ -183,7 +206,9 @@ export class PlayScene extends Scene {
   }
 
   // --- Pointer input -----------------------------------------------------
-  override pointerDown(id: number, x: number, y: number): void {
+  // Menu/HUD hit-tests use VIEW coords (x, y); the touch pads use raw
+  // CSS-pixel screen coords (cssX, cssY) since they live in screen space.
+  override pointerDown(id: number, x: number, y: number, cssX = 0, cssY = 0): void {
     if (this.paused) {
       if (this.btnResume.contains(x, y)) this.togglePause();
       else if (this.btnRestart.contains(x, y)) this.enter(); // rebuild fresh level
@@ -194,11 +219,13 @@ export class PlayScene extends Scene {
       this.togglePause();
       return;
     }
-    this.touch.pointerDown(id, x, y, this.s.input);
+    this.touch.pointerDown(id, cssX, cssY, this.s.input);
   }
 
-  override pointerMove(id: number, x: number, y: number): void {
-    if (!this.paused) this.touch.pointerMove(id, x, y, this.s.input);
+  override pointerMove(id: number, x: number, y: number, cssX = 0, cssY = 0): void {
+    void x;
+    void y;
+    if (!this.paused) this.touch.pointerMove(id, cssX, cssY, this.s.input);
   }
 
   override pointerUp(id: number, _x: number, _y: number): void {

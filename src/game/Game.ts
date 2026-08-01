@@ -36,6 +36,11 @@ export class Game {
   private lastTime = 0;
   private running = false;
 
+  // "Rotate your device" gate: on touch devices held in portrait we freeze the
+  // simulation and show an overlay until the phone is turned to landscape.
+  private readonly rotateOverlay = document.getElementById('rotate-overlay');
+  private blocked = false;
+
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new Renderer(canvas);
     this.input.attach();
@@ -56,7 +61,19 @@ export class Game {
     this.scenes.register('victory', new VictoryScene(services));
 
     this.attachDomEvents(canvas);
+    this.refreshOrientation();
     this.scenes.change('landing');
+  }
+
+  /**
+   * Recompute the portrait-lock gate. On coarse (touch) pointers held in
+   * portrait we block play and show the rotate overlay; landscape clears it.
+   * Desktop is never blocked.
+   */
+  private refreshOrientation(): void {
+    const portrait = this.renderer.cssHeight > this.renderer.cssWidth;
+    this.blocked = this.renderer.coarse && portrait;
+    this.rotateOverlay?.classList.toggle('show', this.blocked);
   }
 
   start(): void {
@@ -69,6 +86,15 @@ export class Game {
   private frame = (now: number): void => {
     if (!this.running) return;
     this.scenes.applyPending();
+
+    // Portrait on a phone: freeze the sim (no time advances) behind the
+    // rotate overlay so nothing moves or dies while the player turns the device.
+    if (this.blocked) {
+      this.lastTime = now;
+      this.accumulator = 0;
+      requestAnimationFrame(this.frame);
+      return;
+    }
 
     let delta = (now - this.lastTime) / 1000;
     this.lastTime = now;
@@ -96,21 +122,29 @@ export class Game {
 
   // --- DOM events --------------------------------------------------------
   private attachDomEvents(canvas: HTMLCanvasElement): void {
-    window.addEventListener('resize', () => {
+    const onResize = (): void => {
       this.renderer.resize();
+      this.refreshOrientation();
       this.scenes.active?.resize();
-    });
+    };
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+    // The mobile URL bar collapsing changes the usable height without a
+    // classic resize event; visualViewport reports it so the canvas keeps fit.
+    window.visualViewport?.addEventListener('resize', onResize);
 
     // Unified pointer events cover mouse + touch + pen.
     canvas.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       this.audio.unlock();
       const p = this.renderer.screenToView(e.clientX, e.clientY);
-      this.scenes.active?.pointerDown(e.pointerId, p.x, p.y);
+      const c = this.renderer.screenToCss(e.clientX, e.clientY);
+      this.scenes.active?.pointerDown(e.pointerId, p.x, p.y, c.x, c.y);
     });
     canvas.addEventListener('pointermove', (e) => {
       const p = this.renderer.screenToView(e.clientX, e.clientY);
-      this.scenes.active?.pointerMove(e.pointerId, p.x, p.y);
+      const c = this.renderer.screenToCss(e.clientX, e.clientY);
+      this.scenes.active?.pointerMove(e.pointerId, p.x, p.y, c.x, c.y);
     });
     const up = (e: PointerEvent): void => {
       const p = this.renderer.screenToView(e.clientX, e.clientY);
